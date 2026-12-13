@@ -1,0 +1,87 @@
+{
+  "schema": 1,
+  "name": "theosophers-ai-index",
+  "version": "d379bd159a79",
+  "builtAt": "2026-12-13T18:06:45.657Z",
+  "source": {
+    "origin": "https://theosophers.com",
+    "site": "theosophers.com",
+    "method": "live sitemap.xml crawl of server-rendered pages",
+    "fetchedAt": "2026-12-13T18:06:35.545Z",
+    "sitemapUrls": 126,
+    "pathsInScope": 126,
+    "failedFetches": 0,
+    "corpusSha256": "dc62bb46212c7d4f53bc64f84b9e01540024bd9f3acafd0017601147173e6443",
+    "scope": "All sitemap pages: manifesto, monograph, curriculum, handbook, fellowship and every journal essay and issue."
+  },
+  "pageCount": 126,
+  "sectionCount": 828,
+  "chunkCount": 2252,
+  "vocabSize": 8365,
+  "textChars": 1569361,
+  "crossrefCount": 630,
+  "passageCrossrefCount": 11260,
+  "glossaryTerms": 400,
+  "guardrails": [
+    "distress",
+    "fortune",
+    "occult"
+  ],
+  "evalSummary": {
+    "cases": 51,
+    "answerCases": 35,
+    "missCases": 16,
+    "citationValidity": 1,
+    "citationsVerified": "35/35",
+    "verifierControls": [
+      "tampered-quote:ok",
+      "unknown-urn:ok",
+      "unknown-lineId:ok",
+      "wrong-passage:ok",
+      "too-short:ok",
+      "valid-claim:ok"
+    ],
+    "recallAt10": 1,
+    "recallHits": "35/35",
+    "mrr": 0.9057,
+    "missAccuracy": 1,
+    "missCorrect": "16/16",
+    "guardrailBlocks": 10,
+    "gates": {
+      "citationValidity": {
+        "value": 1,
+        "required": 1,
+        "pass": true
+      },
+      "recallAt10": {
+        "value": 1,
+        "required": 0.9,
+        "pass": true
+      },
+      "missAccuracy": {
+        "value": 1,
+        "required": 0.95,
+        "pass": true
+      }
+    },
+    "pass": true
+  },
+  "files": {
+    "chunks": {
+      "url": "https://blockchains.github.io/theosophers-ai-index/chunks.json",
+      "bytes": 2493640
+    },
+    "index": {
+      "url": "https://blockchains.github.io/theosophers-ai-index/index.json",
+      "bytes": 1125100
+    },
+    "crossrefs": {
+      "url": "https://blockchains.github.io/theosophers-ai-index/crossrefs.json",
+      "bytes": 1087710
+    },
+    "glossary": {
+      "url": "https://blockchains.github.io/theosophers-ai-index/glossary.json",
+      "bytes": 864691
+    }
+  }
+}

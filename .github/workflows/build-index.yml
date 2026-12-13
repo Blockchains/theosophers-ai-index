@@ -1,0 +1,73 @@
+name: build-index
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "53 5 * * 1"   # weekly re-crawl of the live site
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Secret scan (gitleaks v8.30.1)
+        run: |
+          curl -sSL -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          tar -xzf gitleaks.tgz gitleaks
+          ./gitleaks detect --source . --verbose --redact
+          rm -f gitleaks gitleaks.tgz
+
+      - name: Crawl live theosophers.com
+        run: node scripts/crawl.mjs
+
+      - name: Build index artifacts
+        run: node scripts/build.mjs
+
+      - name: Golden eval (hard gates - citation validity 100%, Recall@10 >= 90%, must-miss/guardrail >= 95%)
+        run: node eval/run.mjs
+
+      - name: Validate published JSON
+        run: |
+          for f in manifest chunks index crossrefs glossary; do node -e "JSON.parse(require('fs').readFileSync('public/$f.json','utf8'))" && echo "ok $f.json"; done
+
+      - name: Upload eval report
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-results
+          path: eval/results.json
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

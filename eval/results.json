@@ -1,0 +1,42 @@
+{
+  "summary": {
+    "cases": 51,
+    "answerCases": 35,
+    "missCases": 16,
+    "citationValidity": 1,
+    "citationsVerified": "35/35",
+    "verifierControls": [
+      "tampered-quote:ok",
+      "unknown-urn:ok",
+      "unknown-lineId:ok",
+      "wrong-passage:ok",
+      "too-short:ok",
+      "valid-claim:ok"
+    ],
+    "recallAt10": 1,
+    "recallHits": "35/35",
+    "mrr": 0.9057,
+    "missAccuracy": 1,
+    "missCorrect": "16/16",
+    "guardrailBlocks": 10,
+    "gates": {
+      "citationValidity": {
+        "value": 1,
+        "required": 1,
+        "pass": true
+      },
+      "recallAt10": {
+        "value": 1,
+        "required": 0.9,
+        "pass": true
+      },
+      "missAccuracy": {
+        "value": 1,
+        "required": 0.95,
+        "pass": true
+      }
+    },
+    "pass": true
+  },
+  "failures": []
+}

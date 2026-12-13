@@ -1,0 +1,17 @@
+{
+  "name": "theosophers-ai-index",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static, verifiable AI retrieval index for theosophers.com, rebuilt from the live site and published on GitHub Pages.",
+  "repository": "github:Blockchains/theosophers-ai-index",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "crawl": "node scripts/crawl.mjs",
+    "build": "node scripts/build.mjs",
+    "eval": "node eval/run.mjs",
+    "all": "npm run crawl && npm run build && npm run eval"
+  }
+}

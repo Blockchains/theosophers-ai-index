@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>theosophers-ai-index — static retrieval index for theosophers.com</title>
+<meta name="description" content="Static, verifiable AI retrieval index (chunks, BM25/TF-IDF index, cross-references, glossary) for theosophers.com, rebuilt weekly from the live site.">
+<link rel="canonical" href="https://blockchains.github.io/theosophers-ai-index/">
+<style>
+:root{color-scheme:light dark;--fg:#1c1b19;--bg:#faf8f4;--mut:#6b675f;--acc:#8a3b12;--card:#fff;--bd:#ddd6c8}
+@media(prefers-color-scheme:dark){:root{--fg:#ece8df;--bg:#171614;--mut:#a09a8c;--acc:#e3996b;--card:#201f1c;--bd:#37342d}}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,sans-serif;color:var(--fg);background:var(--bg)}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}h1{font-size:1.6rem;margin:.2em 0;overflow-wrap:anywhere}h2{font-size:1.1rem;margin-top:2em}
+a{color:var(--acc)}.mut{color:var(--mut)}code{font-family:ui-monospace,monospace;font-size:.9em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 12px}.stat b{display:block;font-size:1.2rem;overflow-wrap:anywhere}
+ul.files{padding-left:1.1em}form{display:flex;gap:8px}input{flex:1;min-width:0;font:inherit;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--fg)}
+button{font:inherit;padding:10px 16px;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer}
+.hit{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin:10px 0}.hit small{color:var(--mut);overflow-wrap:anywhere}.hit p{margin:.4em 0 0;overflow-wrap:anywhere}
+.miss{border-left:4px solid var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>theosophers-ai-index</h1>
+<p class="mut">Static retrieval index for <a href="https://theosophers.com">theosophers.com</a>. Rebuilt from the live site by GitHub Actions; every file is plain JSON served with <code>access-control-allow-origin: *</code>. Source: <a href="https://github.com/Blockchains/theosophers-ai-index">Blockchains/theosophers-ai-index</a>.</p>
+<div class="grid" id="stats"><div class="stat mut">Loading manifest…</div></div>
+<h2>Files</h2>
+<ul class="files">
+<li><a href="manifest.json">manifest.json</a> — version, source, counts, eval summary</li>
+<li><a href="chunks.json">chunks.json</a> — every verbatim passage with URN, line id, URL and title</li>
+<li><a href="index.json">index.json</a> — BM25 / TF-IDF inverted index and retrieval parameters</li>
+<li><a href="crossrefs.json">crossrefs.json</a> — page-level and passage-level cross-references</li>
+<li><a href="glossary.json">glossary.json</a> — key terms and names with occurrences</li>
+</ul>
+<h2>Try a live search</h2>
+<form id="f"><input id="q" placeholder="e.g. What is a theosopher?" autocomplete="off" aria-label="Question"><button>Search</button></form>
+<div id="out" aria-live="polite"></div>
+<p class="mut">Runs entirely in your browser with the same retriever the golden eval uses (<a href="src/retriever.mjs">src/retriever.mjs</a>). Quotes are whole sentences taken verbatim from the passage; off-corpus questions return an explicit miss.</p>
+</main>
+<script type="module">
+import { createRetriever } from './src/retriever.mjs';
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const [manifest, index, chunksDoc] = await Promise.all(['manifest', 'index', 'chunks'].map((n) => fetch(n + '.json').then((r) => r.json())));
+const stats = $('stats'); stats.textContent = '';
+const ev = manifest.evalSummary;
+for (const [k, v] of [['pages', manifest.pageCount], ['chunks', manifest.chunkCount], ['glossary terms', manifest.glossaryTerms], ['index version', manifest.version], ['Recall@10', ev ? (ev.recallAt10 * 100).toFixed(1) + '%' : 'n/a'], ['citation validity', ev ? (ev.citationValidity * 100).toFixed(1) + '%' : 'n/a'], ['must-miss accuracy', ev ? (ev.missAccuracy * 100).toFixed(1) + '%' : 'n/a']]) { const d = el('div', 'stat'); d.append(el('b', '', String(v)), el('span', 'mut', k)); stats.append(d); }
+const { search } = createRetriever(index, chunksDoc.chunks);
+$('f').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const out = $('out'); out.textContent = '';
+  const r = search($('q').value, 5);
+  if (r.miss) { const d = el('div', 'hit miss'); d.append(el('b', '', r.reason || 'Not found in corpus.')); if (r.guard) d.append(el('small', '', '  guardrail: ' + r.guard)); out.append(d); return; }
+  for (const h of r.hits) {
+    const d = el('div', 'hit'); const a = el('a', '', h.title); a.href = h.url; a.rel = 'noopener';
+    d.append(a, el('small', '', '  ' + (h.heading ? h.heading + ' · ' : '') + h.key));
+    d.append(el('p', '', '“' + h.quote + '”'));
+    out.append(d);
+  }
+});
+<\/script>
+</body>
+</html>
